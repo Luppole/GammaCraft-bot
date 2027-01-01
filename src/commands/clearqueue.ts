@@ -12,7 +12,7 @@ export async function execute(interaction: any) {
     if (!member.voice.channel) {
         return interaction.reply({
             content: '❌ אתה צריך להיות בערוץ קולי כדי לנקות את התור!',
-            ephemeral: true
+            flags: 64
         });
     }
 
@@ -22,7 +22,7 @@ export async function execute(interaction: any) {
     if (status.queueLength === 0) {
         return interaction.reply({
             content: '❌ התור כבר ריק!',
-            ephemeral: true
+            flags: 64
         });
     }
 

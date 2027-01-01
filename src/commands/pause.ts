@@ -11,7 +11,7 @@ export async function execute(interaction: any) {
     if (!member.voice.channel) {
         return interaction.reply({
             content: '❌ אתה צריך להיות בערוץ קולי כדי לשלוט במוזיקה!',
-            ephemeral: true
+            flags: 64
         });
     }
 
@@ -21,7 +21,7 @@ export async function execute(interaction: any) {
     if (!status.currentSong) {
         return interaction.reply({
             content: '❌ אין שיר שמתנגן כרגע!',
-            ephemeral: true
+            flags: 64
         });
     }
 
@@ -52,7 +52,7 @@ export async function execute(interaction: any) {
     } else {
         await interaction.reply({
             content: `❌ לא הצלחתי ל${action === 'הושהה' ? 'השהות' : 'להמשיך'} את המוזיקה!`,
-            ephemeral: true
+            flags: 64
         });
     }
 }

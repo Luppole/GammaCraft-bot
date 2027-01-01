@@ -12,7 +12,7 @@ export async function execute(interaction: any) {
     if (!status.currentSong) {
         return interaction.reply({
             content: '❌ אין שיר שמתנגן כרגע!',
-            ephemeral: true
+            flags: 64
         });
     }
 
@@ -27,7 +27,7 @@ export async function execute(interaction: any) {
         .addFields(
             { name: '📺 ערוץ', value: song.channel, inline: true },
             { name: '⏱️ משך', value: song.duration, inline: true },
-            { name: '👤 הוקשב על ידי', value: song.requestedBy.displayName, inline: true },
+            { name: '👤 התבקש על ידי', value: song.requestedBy.displayName, inline: true },
             { name: '📊 סטטוס', value: status.isPlaying ? '▶️ מתנגן' : '⏸️ מושהה', inline: true },
             { name: '🔊 עוצמה', value: `${Math.round(status.volume * 100)}%`, inline: true },
             { name: '🔄 מצב חזרה', value: getLoopModeText(status.loopMode), inline: true }

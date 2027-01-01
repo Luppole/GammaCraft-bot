@@ -11,7 +11,7 @@ export async function execute(interaction: any) {
     if (!member.voice.channel) {
         return interaction.reply({
             content: '❌ אתה צריך להיות בערוץ קולי כדי לדלג על שירים!',
-            ephemeral: true
+            flags: 64
         });
     }
 
@@ -21,7 +21,7 @@ export async function execute(interaction: any) {
     if (!status.isPlaying || !status.currentSong) {
         return interaction.reply({
             content: '❌ אין שיר שמתנגן כרגע!',
-            ephemeral: true
+            flags: 64
         });
     }
 
@@ -40,7 +40,7 @@ export async function execute(interaction: any) {
     } else {
         await interaction.reply({
             content: '❌ לא הצלחתי לדלג על השיר!',
-            ephemeral: true
+            flags: 64
         });
     }
 }

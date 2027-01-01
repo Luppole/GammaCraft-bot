@@ -20,7 +20,7 @@ export async function execute(interaction: any) {
         if (!status.currentSong && queue.length === 0) {
             return interaction.reply({
                 content: '❌ התור ריק! השתמש ב `/play` כדי להוסיף שירים.',
-                ephemeral: true
+                flags: 64
             });
         }
 
@@ -41,7 +41,7 @@ export async function execute(interaction: any) {
                 name: '🎵 מנגן עכשיו',
                 value: `**${status.currentSong.title}**\n` +
                        `📺 ${status.currentSong.channel}\n` +
-                       `👤 הוקשב על ידי ${status.currentSong.requestedBy.displayName}\n` +
+                       `👤 התבקש על ידי ${status.currentSong.requestedBy.displayName}\n` +
                        `⏱️ ${status.currentSong.duration}`,
                 inline: false
             });
@@ -87,7 +87,7 @@ export async function execute(interaction: any) {
         if (!interaction.replied && !interaction.deferred) {
             await interaction.reply({
                 content: '❌ אירעה שגיאה בהצגת התור.',
-                ephemeral: true
+                flags: 64
             });
         }
     }

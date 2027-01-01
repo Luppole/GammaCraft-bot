@@ -19,7 +19,7 @@ export async function execute(interaction: any) {
         if (!member.voice?.channel) {
             return interaction.reply({
                 content: '❌ אתה צריך להיות בערוץ קולי כדי לנגן מוזיקה!',
-                ephemeral: true
+                flags: 64
             });
         }
 
@@ -32,7 +32,7 @@ export async function execute(interaction: any) {
         if (!permissions?.has(['Connect', 'Speak'])) {
             return interaction.reply({
                 content: '❌ אין לי הרשאות להתחבר או לדבר בערוץ הקולי הזה!',
-                ephemeral: true
+                flags: 64
             });
         }
 
@@ -41,7 +41,7 @@ export async function execute(interaction: any) {
         if (existingConnection && existingConnection.id !== voiceChannel.id) {
             return interaction.reply({
                 content: `❌ אני כבר מחובר לערוץ ${existingConnection.name}! השתמש ב \`/disconnect\` תחילה.`,
-                ephemeral: true
+                flags: 64
             });
         }
 
@@ -90,7 +90,7 @@ export async function execute(interaction: any) {
             .addFields(
                 { name: '⏱️ משך', value: song.duration, inline: true },
                 { name: '📺 ערוץ', value: song.channel, inline: true },
-                { name: '👤 הוקשב על ידי', value: song.requestedBy.displayName, inline: true },
+                { name: '👤 התבקש על ידי', value: song.requestedBy.displayName, inline: true },
                 { name: '📋 מיקום בתור', value: status.queueLength.toString(), inline: true }
             );
 

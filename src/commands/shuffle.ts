@@ -11,7 +11,7 @@ export async function execute(interaction: any) {
     if (!member.voice.channel) {
         return interaction.reply({
             content: '❌ אתה צריך להיות בערוץ קולי כדי לערבב את התור!',
-            ephemeral: true
+            flags: 64
         });
     }
 
@@ -21,7 +21,7 @@ export async function execute(interaction: any) {
     if (status.queueLength < 2) {
         return interaction.reply({
             content: '❌ צריכים לפחות 2 שירים בתור כדי לערבב!',
-            ephemeral: true
+            flags: 64
         });
     }
 
