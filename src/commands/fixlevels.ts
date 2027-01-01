@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
 import { UserLevelDAO } from '../dao';
+import { levelForXp } from '../levels';
 
 export const data = new SlashCommandBuilder()
     .setName('fixlevels')
@@ -22,19 +23,11 @@ export async function execute(interaction: any) {
 
     try {
         // Get all users for this guild
-        const allUsers = await UserLevelDAO.getGuildLeaderboard(guild.id, 1000, 0); // Get all users
+        const allUsers = await UserLevelDAO.getGuildLeaderboard(guild.id, Infinity, 0); // Get all users
         let fixedCount = 0;
 
         for (const userData of allUsers) {
-            // Calculate correct level based on current XP
-            let correctLevel = 1;
-            while (true) {
-                const requiredXPForNextLevel = (correctLevel + 1) * (correctLevel + 1) * 100;
-                if (userData.xp < requiredXPForNextLevel) {
-                    break;
-                }
-                correctLevel++;
-            }
+            const correctLevel = levelForXp(userData.xp);
 
             // Update if level is incorrect
             if (userData.level !== correctLevel) {

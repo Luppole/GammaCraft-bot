@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import { UserLevelDAO } from '../dao';
+import { levelForXp, levelProgress, progressBar as drawProgress } from '../levels';
 
 export const data = new SlashCommandBuilder()
     .setName('profile')
@@ -33,27 +34,12 @@ export async function execute(interaction: any) {
         ]) as any;
 
         const currentXP = userData ? userData.xp : 0;
-        const currentLevel = userData ? userData.level : 1;
+        const currentLevel = levelForXp(currentXP);
         const totalMessages = userData ? userData.messages : 0;
 
-        // Calculate level progression safely
-        const currentLevelXP = currentLevel * currentLevel * 100;
-        const nextLevelXP = (currentLevel + 1) * (currentLevel + 1) * 100;
-        const progressXP = Math.max(0, currentXP - currentLevelXP);
-        const neededXP = nextLevelXP - currentLevelXP;
-        
-        // Safe progress calculation
-        let progressPercent = 0;
-        if (neededXP > 0 && progressXP >= 0) {
-            progressPercent = Math.min(100, Math.max(0, (progressXP / neededXP) * 100));
-        }
-
-        // Create progress bar safely
-        const progressBarLength = 20;
-        const filledBars = Math.floor((progressPercent / 100) * progressBarLength);
-        const emptyBars = progressBarLength - filledBars;
-        
-        const progressBar = '█'.repeat(Math.max(0, filledBars)) + '░'.repeat(Math.max(0, emptyBars));
+        const progress = levelProgress(currentXP);
+        const { earned: progressXP, needed: neededXP, percent: progressPercent } = progress;
+        const progressBar = drawProgress(progressPercent);
 
         // Get server ranking
         const allUsers = await Promise.race([
@@ -117,7 +103,7 @@ export async function execute(interaction: any) {
         console.error('Error in profile command:', error);
         
         if (!interaction.replied && !interaction.deferred) {
-            await interaction.reply({ content: 'An error occurred while fetching the profile. Please try again.', ephemeral: true });
+            await interaction.reply({ content: 'An error occurred while fetching the profile. Please try again.', flags: 64 });
         } else if (interaction.deferred) {
             await interaction.editReply({ content: 'An error occurred while fetching the profile. Please try again.' });
         }
