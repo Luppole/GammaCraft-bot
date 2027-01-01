@@ -1,212 +1,68 @@
-# GammaCraft Discord Bot
+# GammaCraft Bot
 
-A feature-rich Discord bot with XP/leveling system, scheduled messages, and advanced statistics tracking.
+The Discord bot of the GammaCraft Minecraft community. It runs levels, moderation, music and reminders, and connects Discord to the Minecraft server. Replies are mostly in Hebrew.
 
-## Features
-
-- **Level System**: XP tracking with role rewards
-- **Scheduled Messages**: Automated recurring messages
-- **Statistics Tracking**: Monitor whitelisted members and other server stats
-- **Admin Commands**: Comprehensive administration tools
-- **MySQL Database**: Persistent data storage
-
-## Database Setup
-
-This bot requires a MySQL database. You have several options:
-
-### Option 1: Docker (Recommended)
-The easiest way is to use Docker with the provided `docker-compose.yaml`:
-
-```bash
-# Start MySQL and the bot together
-docker-compose up -d
-
-# Or start just MySQL first
-docker-compose up -d mysql
-```
-
-Your `.env` file should have:
-```env
-DISCORD_TOKEN=your-discord-bot-token
-DISCORD_GUILD_ID=your-discord-guild-id
-DISCORD_CLIENT_ID=your-discord-client-id
-
-# Database Configuration (for Docker)
-DB_HOST=localhost
-DB_USER=botuser
-DB_PASSWORD=botpassword
-DB_NAME=gammacraft_bot
-DB_PORT=3306
-```
-
-### Option 2: Local MySQL Installation
-If you prefer to install MySQL directly:
-
-1. Download and install MySQL from [mysql.com](https://dev.mysql.com/downloads/mysql/)
-2. Create a database called `gammacraft_bot`
-3. Update your `.env` file with your MySQL credentials
-
-### Option 3: Online Database (e.g., PlanetScale, Railway)
-Use a cloud MySQL provider and update the connection details in `.env`
-
-The bot will automatically create the required tables on first startup.
-
-## Installation
-
-### Option 1: Docker (Recommended)
-1. Install Docker and Docker Compose
-2. Clone the repository
-3. Configure your `.env` file with Discord tokens
-4. Start everything: `docker-compose up -d`
-
-### Option 2: Local Development
-1. Install MySQL and Node.js
-2. Clone the repository
-3. Install dependencies: `npm install`
-4. Configure your `.env` file
-5. Build the project: `npm run build`
-6. Start the bot: `npm start`
-
-### Quick Start with Docker
-```bash
-# Clone and enter directory
-git clone <repository>
-cd GammaCraft-Bot-main
-
-# Edit .env file with your Discord bot token
-# Then start everything
-docker-compose up -d
-
-# Check logs
-docker-compose logs -f bot
-```
+[![Check](https://github.com/Luppole/GammaCraft-bot/actions/workflows/check.yml/badge.svg)](https://github.com/Luppole/GammaCraft-bot/actions/workflows/check.yml)
 
 ## Commands
 
-### User Commands
-- `/level [user]` - Check your current level and XP (or another user's)
-- `/leaderboard [page]` - View the server leaderboard with pagination
-- `/help` - Get help information
-- `/commands` - **Complete guide to all bot features and commands**
+| Area | Commands |
+| :-- | :-- |
+| Levels | `/level`, `/leaderboard`, `/profile`, `/setlevelroles`, `/fixlevels` |
+| Minecraft | `/mcinfo`, `/mcplayers`, `/mcstats`, `/mcskin`, `/mcserver`, `/mcchat`, `/mcrcon`, `/mcrecipe`, `/ip` |
+| Music | `/play`, `/queue`, `/skip`, `/pause`, `/nowplaying`, `/volume`, `/shuffle`, `/loop`, `/stop`, `/clearqueue`, `/disconnect` |
+| Moderation | `/warn`, `/mute`, `/unmute`, `/kick`, `/ban`, `/purge` |
+| Community | `/poll`, `/remind`, `/schedule`, `/schedulelist`, `/schedulestop` |
+| Server | `/serverinfo`, `/serverstats`, `/setupstats`, `/testwelcome`, `/ping` |
+| Help | `/help`, `/commands` |
 
-### Administrator Commands
-- `/setupstats <role>` - Set up automatic member counting channels
-- `/setlevelroles <level> <role>` - Configure level role rewards
-- `/schedule <name> <message> <channel> <interval>` - Create scheduled messages
-- `/schedulelist` - List all scheduled messages
-- `/schedulestop <name>` - Stop a scheduled message
+### How levels work
 
-### XP System
-- **Earn XP:** 15-25 XP per message (1 minute cooldown)
-- **Level Formula:** Next level requires Level² × 100 XP
-- **Features:** Automatic role rewards, leaderboards, level announcements
+A message gives 20 to 35 XP, at most once every 30 seconds. Level *n* needs *n*² × 100 XP, and roles set with `/setlevelroles` are added when a member reaches their level.
 
----
+### Minecraft server status
 
-# Project Setup & Docker Compose Guide
+The bot checks the server every 5 minutes. `/mcserver create` adds a voice channel whose name shows the player count, and `/mcstats` shows uptime and player numbers for the last day and week.
 
-This guide explains how to build and run the project using Docker Compose on a Linux machine, how to set up the required environment variables, and which text files under the `resources/` folder need editing.
+## Run it
 
----
+1. Create an application in the [Discord developer portal](https://discord.com/developers/applications), and turn on the **Server Members** and **Message Content** intents.
+2. Copy `.env.example` to `.env` and fill in the token and ids.
+3. Start the bot with Docker:
 
-## 1. Create and Configure the `.env` File
+   ```bash
+   docker compose up -d --build
+   ```
 
-Create a `.env` file in the project root (same directory as `docker-compose.yml`) with the following variables:
+   Or run it with Node.js 22.22.2 or later and FFmpeg installed:
 
-```env
-DISCORD_TOKEN=your-discord-bot-token
-DISCORD_GUILD_ID=your-discord-guild-id
-DISCORD_CLIENT_ID=your-discord-client-id
-```
+   ```bash
+   npm ci
+   npm run build
+   npm start
+   ```
 
-- Replace `your-discord-bot-token` with your Discord bot token.
-- Replace `your-discord-guild-id` with your Discord server (guild) ID.
-- Replace `your-discord-client-id` with your Discord application client ID.
+On Oracle Linux, `deploy.sh` installs Docker and starts the bot, and `manage.sh` has start, stop, logs, update and backup.
 
----
+To connect a channel to the Minecraft chat, see [docs/chat-bridge.md](docs/chat-bridge.md).
 
-## 2. Edit Text Files Under `resources/`
+## Data
 
-The text files located in the `resources/` directory are used by the application for various configurations or data inputs. Edit these files as needed to customize your setup.
+Everything is kept in JSON files in `data/`, with no database to set up. Back up that folder to keep levels, warnings, reminders and schedules.
 
-For example:
+The text of `/help` and `/ip` is in `resources/`.
 
-- `resources/example.txt` – Contains example data/settings you might want to change.
-- `resources/another-file.txt` – Edit this file to adjust specific content relevant to your use case.
-
-*Make sure to save any changes before building or running the application.*
-
----
-
-## 3. Build and Start the Docker Containers
-
-Run these commands in your project root where the `docker-compose.yml` file is located:
+## Develop
 
 ```bash
-docker-compose build
-docker-compose up -d
+npm run dev        # restart on every change
+npm test
+npm run lint
+npm run typecheck
 ```
 
-- `docker-compose build` builds the Docker images.
-- `docker-compose up -d` starts the containers in detached mode (in the background).
+Each file in `src/commands` is one command that exports `data` and `execute`. The bot finds new files by itself.
 
----
+## License
 
-## 4. Check Container Logs and Status
-
-To view logs of the running container, run:
-
-```bash
-docker-compose logs -f
-```
-
-To check container status:
-
-```bash
-docker-compose ps
-```
-
----
-
-## 5. Stopping and Removing Containers
-
-To stop the running containers:
-
-```bash
-docker-compose down
-```
-
-This will stop and remove the containers, but **not** the built images.
-
----
-
-## Notes
-
-- Docker Compose automatically reads the `.env` file in the same directory and injects environment variables into the containers.
-- Make sure your `docker-compose.yml` properly references the environment variables and mounts the `resources/` directory if needed.
-- If your application exposes ports, verify that the ports are correctly mapped in `docker-compose.yml`.
-- This guide assumes Docker and Docker Compose are installed on your Linux machine.
-
----
-
-## Summary
-
-- Create `.env` file with:
-  - `DISCORD_TOKEN`
-  - `DISCORD_GUILD_ID`
-  - `DISCORD_CLIENT_ID`
-- Edit any necessary text files in the `resources/` folder.
-- Build and run containers:
-  ```bash
-  docker-compose build
-  docker-compose up -d
-  ```
-- Use logs and status commands to monitor:
-  ```bash
-  docker-compose logs -f
-  docker-compose ps
-  ```
-- Stop containers when done:
-  ```bash
-  docker-compose down
-  ```
+[GPL-3.0](LICENSE)
