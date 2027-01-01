@@ -41,11 +41,11 @@ export async function execute(interaction: any) {
 
   // Helper to create or update a channel
   async function createOrUpdateChannel(name: string, count: number) {
-    let channel = guild.channels.cache.find(
+    const channel = guild.channels.cache.find(
       (ch: any) => ch.parentId === category.id && ch.name.startsWith(name)
     );
     if (!channel) {
-      channel = await guild.channels.create({
+      await guild.channels.create({
         name: `${name}: ${count}`,
         type: ChannelType.GuildVoice,
         parent: category,
