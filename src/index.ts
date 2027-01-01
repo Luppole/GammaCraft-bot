@@ -1,7 +1,8 @@
 import './config';
-import { Client, Events, GatewayIntentBits, type ChatInputCommandInteraction } from 'discord.js';
+import { Client, Events, GatewayIntentBits, type ButtonInteraction, type ChatInputCommandInteraction } from 'discord.js';
 import { loadCommands } from './commandLoader';
 import { handleDiscordMessage } from './commands/mcchat';
+import { resumeGiveaways, stopGiveaways } from './giveaways';
 import { cancelStatsUpdates, queueStatsUpdate, welcome } from './members';
 import { resumeMutes } from './mutes';
 import { registerCommands } from './registerCommands';
@@ -30,6 +31,7 @@ client.once(Events.ClientReady, async ready => {
         await startAllSchedules(ready);
         resumeMutes(ready);
         resumeReminders(ready);
+        resumeGiveaways(ready);
         stopMonitor = startMonitor(ready);
         console.log('🎉 הבוט מוכן!');
     } catch (error) {
@@ -53,19 +55,21 @@ client.on(Events.GuildMemberRemove, member => queueStatsUpdate(member.guild));
 client.on(Events.GuildMemberUpdate, (_, member) => queueStatsUpdate(member.guild));
 
 client.on(Events.InteractionCreate, async interaction => {
-    if (!interaction.isChatInputCommand()) return;
-    const command = commands.get(interaction.commandName);
+    if (!interaction.isChatInputCommand() && !interaction.isButton()) return;
+    const name = interaction.isButton() ? interaction.customId.split(':')[0] : interaction.commandName;
+    const command = commands.get(name);
     if (!command) return;
 
     try {
-        await command.execute(interaction);
+        if (interaction.isButton()) await command.button?.(interaction);
+        else await command.execute(interaction);
     } catch (error) {
-        console.error(`Error executing command ${interaction.commandName}:`, error);
+        console.error(`Error executing command ${name}:`, error);
         await reportFailure(interaction).catch(failure => console.error('Could not report the error:', failure));
     }
 });
 
-async function reportFailure(interaction: ChatInputCommandInteraction): Promise<void> {
+async function reportFailure(interaction: ButtonInteraction | ChatInputCommandInteraction): Promise<void> {
     const content = 'There was an error executing this command!';
     if (interaction.deferred) await interaction.editReply(content);
     else if (!interaction.replied) await interaction.reply({ content, flags: 64 });
@@ -77,6 +81,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, async () => {
         cancelAllSchedules();
         stopReminders();
+        stopGiveaways();
         cancelStatsUpdates();
         stopMonitor();
         await client.destroy();

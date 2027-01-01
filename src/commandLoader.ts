@@ -1,10 +1,12 @@
 import { readdirSync } from 'fs';
 import { extname, join } from 'path';
-import type { ChatInputCommandInteraction, RESTPostAPIChatInputApplicationCommandsJSONBody } from 'discord.js';
+import type { ButtonInteraction, ChatInputCommandInteraction, RESTPostAPIChatInputApplicationCommandsJSONBody } from 'discord.js';
 
 export interface Command {
     data: { name: string; toJSON(): RESTPostAPIChatInputApplicationCommandsJSONBody };
     execute(interaction: ChatInputCommandInteraction): Promise<unknown>;
+    /** Handles the buttons whose id starts with the name of the command and a colon. */
+    button?(interaction: ButtonInteraction): Promise<unknown>;
 }
 
 /** Loads every file in the commands folder, and fails early on a broken or repeated command. */
