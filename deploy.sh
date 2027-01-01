@@ -18,13 +18,6 @@ if ! command -v docker &> /dev/null; then
     echo "⚠️  Please log out and back in for Docker permissions to take effect"
 fi
 
-# Install Docker Compose if not installed
-if ! command -v docker-compose &> /dev/null; then
-    echo "🔧 Installing Docker Compose..."
-    sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-    sudo chmod +x /usr/local/bin/docker-compose
-fi
-
 # Create necessary directories
 echo "📁 Creating directories..."
 mkdir -p data
@@ -33,11 +26,11 @@ chmod 755 data
 
 # Build and start the bot
 echo "🏗️  Building and starting the bot..."
-docker-compose down
-docker-compose build --no-cache
-docker-compose up -d
+docker compose down
+docker compose build --no-cache
+docker compose up -d
 
 echo "✅ Deployment complete!"
-echo "📋 Use 'docker-compose logs -f' to view bot logs"
-echo "🔄 Use 'docker-compose restart' to restart the bot"
-echo "⏹️  Use 'docker-compose down' to stop the bot"
+echo "📋 Use 'docker compose logs -f' to view bot logs"
+echo "🔄 Use 'docker compose restart' to restart the bot"
+echo "⏹️  Use 'docker compose down' to stop the bot"

@@ -137,10 +137,11 @@ build/
 .vscode/
 
 # Docker related ignores
-Dockerfile
 docker-compose.yml
 docker-compose.override.yml
-.dockerignore
 
 # Optional: Ignore local environment config for Docker secrets or overrides
 .env.docker
+
+# Data the bot writes while it runs
+data/*

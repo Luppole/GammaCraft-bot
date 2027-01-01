@@ -4,29 +4,29 @@
 case "$1" in
     start)
         echo "🚀 Starting GammaCraft Bot..."
-        docker-compose up -d
+        docker compose up -d
         ;;
     stop)
         echo "⏹️  Stopping GammaCraft Bot..."
-        docker-compose down
+        docker compose down
         ;;
     restart)
         echo "🔄 Restarting GammaCraft Bot..."
-        docker-compose restart
+        docker compose restart
         ;;
     logs)
         echo "📋 Showing bot logs..."
-        docker-compose logs -f bot
+        docker compose logs -f bot
         ;;
     update)
         echo "🔄 Updating bot..."
-        docker-compose down
-        docker-compose build --no-cache
-        docker-compose up -d
+        docker compose down
+        docker compose build --no-cache
+        docker compose up -d
         ;;
     status)
         echo "📊 Bot status:"
-        docker-compose ps
+        docker compose ps
         ;;
     backup)
         echo "💾 Creating backup..."
