@@ -167,6 +167,11 @@ export async function execute(interaction: any) {
                     inline: false
                 },
                 {
+                    name: '🎁 `/giveaway start|list|end|reroll`',
+                    value: 'צור הגרלה עם כפתור השתתפות ובחר זוכים',
+                    inline: false
+                },
+                {
                     name: '📊 `/setupstats`',
                     value: 'הגדר ערוצי סטטיסטיקות אוטומטיים\nמעקב אוטומטי אחר מספר חברים',
                     inline: false
