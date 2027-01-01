@@ -83,7 +83,7 @@ export async function execute(interaction: any) {
             if (interaction.deferred && !interaction.replied) {
                 await interaction.editReply({ content: errorMessage });
             } else if (!interaction.replied && !interaction.deferred) {
-                await interaction.reply({ content: errorMessage, ephemeral: true });
+                await interaction.reply({ content: errorMessage, flags: 64 });
             }
         } catch (replyError) {
             console.error('שגיאה בשליחת תגובת שגיאה:', replyError);

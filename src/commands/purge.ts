@@ -20,7 +20,7 @@ export const data = new SlashCommandBuilder()
 export async function execute(interaction: any) {
     try {
         // Immediately defer the reply to prevent timeout
-        await interaction.deferReply({ ephemeral: true });
+        await interaction.deferReply({ flags: 64 });
 
         const guild = interaction.guild;
         if (!guild) {
@@ -110,7 +110,7 @@ export async function execute(interaction: any) {
             if (!interaction.replied && !interaction.deferred) {
                 await interaction.reply({ 
                     content: '❌ כשל במחיקת הודעות. בדוק את ההרשאות ונסה שוב.', 
-                    ephemeral: true 
+                    flags: 64 
                 });
             } else if (interaction.deferred && !interaction.replied) {
                 await interaction.editReply({ content: '❌ כשל במחיקת הודעות. בדוק את ההרשאות ונסה שוב.' });
