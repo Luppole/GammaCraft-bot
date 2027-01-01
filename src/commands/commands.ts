@@ -47,6 +47,16 @@ export async function execute(interaction: any) {
                 inline: false
             },
             {
+                name: '⏰ `/remind me|list|cancel`',
+                value: 'קבל תזכורת בערוץ, לדוגמה בעוד 2h',
+                inline: false
+            },
+            {
+                name: '🗳️ `/poll [שאלה] [תשובות]`',
+                value: 'צור סקר עם 2 עד 10 תשובות',
+                inline: false
+            },
+            {
                 name: '🎵 `/play [שיר]`',
                 value: 'נגן מוזיקה מיוטיוב\nחפש שיר לפי שם או הכנס קישור יוטיוב ישירות',
                 inline: false
@@ -139,6 +149,11 @@ export async function execute(interaction: any) {
                 {
                     name: '🔇 `/mute [user] [duration]`',
                     value: 'השתק משתמש לזמן מוגדר\nמונע מהמשתמש לשלוח הודעות',
+                    inline: false
+                },
+                {
+                    name: '⚠️ `/warn add|list|clear`',
+                    value: 'הזהר משתמש וצפה באזהרות שלו',
                     inline: false
                 },
                 {

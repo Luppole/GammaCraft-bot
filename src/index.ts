@@ -5,6 +5,7 @@ import { handleDiscordMessage } from './commands/mcchat';
 import { cancelStatsUpdates, queueStatsUpdate, welcome } from './members';
 import { resumeMutes } from './mutes';
 import { registerCommands } from './registerCommands';
+import { resumeReminders, stopReminders } from './reminders';
 import { cancelAllSchedules, startAllSchedules } from './scheduler';
 import { startMonitor } from './serverMonitor';
 import { awardXp } from './xp';
@@ -28,6 +29,7 @@ client.once(Events.ClientReady, async ready => {
         await registerCommands(commands.values());
         await startAllSchedules(ready);
         resumeMutes(ready);
+        resumeReminders(ready);
         stopMonitor = startMonitor(ready);
         console.log('🎉 הבוט מוכן!');
     } catch (error) {
@@ -74,6 +76,7 @@ client.on(Events.Error, error => console.error('Discord connection error:', erro
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, async () => {
         cancelAllSchedules();
+        stopReminders();
         cancelStatsUpdates();
         stopMonitor();
         await client.destroy();
