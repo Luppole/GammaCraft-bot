@@ -1,7 +1,6 @@
 import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
-import { tempMutes } from './mute';
-
-const MUTED_ROLE_ID = '1393957700827611247';
+import { roles } from '../config';
+import { clearMute } from '../mutes';
 
 export const data = new SlashCommandBuilder()
     .setName('unmute')
@@ -47,22 +46,17 @@ export async function execute(interaction: any) {
         }
 
         // Get muted role
-        const mutedRole = guild.roles.cache.get(MUTED_ROLE_ID);
+        const mutedRole = guild.roles.cache.get(roles.muted);
         if (!mutedRole) {
             return interaction.editReply({ content: '❌ Muted role not found. Please contact an administrator.' });
         }
 
         // Check if user is muted
-        if (!targetMember.roles.cache.has(MUTED_ROLE_ID)) {
+        if (!targetMember.roles.cache.has(roles.muted)) {
             return interaction.editReply({ content: '❌ User is not muted.' });
         }
 
-        // Clear any automatic unmute timeout
-        const muteKey = `${guild.id}-${targetUser.id}`;
-        if (tempMutes.has(muteKey)) {
-            clearTimeout(tempMutes.get(muteKey)!);
-            tempMutes.delete(muteKey);
-        }
+        clearMute(guild.id, targetUser.id);
 
         // Remove muted role
         await targetMember.roles.remove(mutedRole, `${reason} | Unmuted by ${interaction.user.tag}`);

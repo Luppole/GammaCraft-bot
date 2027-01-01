@@ -1,9 +1,8 @@
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import { status } from 'minecraft-server-util';
 import { safeDeferReply, safeReply, handleInteractionError } from '../helperFunctions/interactionHelpers';
+import { minecraft } from '../config';
 
-const MINECRAFT_SERVER_IP = '129.159.148.234';
-const MINECRAFT_SERVER_PORT = 25565;
 
 export const data = new SlashCommandBuilder()
     .setName('mcinfo')
@@ -16,7 +15,7 @@ export async function execute(interaction: any) {
 
         // Faster timeout to prevent Discord interaction timeout
         const serverStatus = await Promise.race([
-            status(MINECRAFT_SERVER_IP, MINECRAFT_SERVER_PORT, { timeout: 3000 }),
+            status(minecraft.host, minecraft.port, { timeout: 3000 }),
             new Promise((_, reject) => 
                 setTimeout(() => reject(new Error('Server check timeout')), 3000)
             )
@@ -29,7 +28,7 @@ export async function execute(interaction: any) {
             .addFields(
                 {
                     name: '🌐 חיבור',
-                    value: `**IP:** \`${MINECRAFT_SERVER_IP}:${MINECRAFT_SERVER_PORT}\`\n**מצב:** 🟢 מחובר`,
+                    value: `**IP:** \`${minecraft.host}:${minecraft.port}\`\n**מצב:** 🟢 מחובר`,
                     inline: true
                 },
                 {

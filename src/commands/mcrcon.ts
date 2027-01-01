@@ -1,5 +1,5 @@
-import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
-// Note: You'd need to install 'rcon' package: npm install rcon @types/rcon
+import { PermissionFlagsBits, SlashCommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
+import { blockedCommand, runRcon } from '../rcon';
 
 export const data = new SlashCommandBuilder()
     .setName('mcrcon')
@@ -11,42 +11,26 @@ export const data = new SlashCommandBuilder()
             .setRequired(true)
     );
 
-export async function execute(interaction: any) {
+export async function execute(interaction: ChatInputCommandInteraction) {
     await interaction.deferReply({ flags: 64 });
-    
-    // Only allow admins
+
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
-        return interaction.editReply({ content: 'Only administrators can use RCON commands.' });
+        return interaction.editReply('Only administrators can use RCON commands.');
     }
 
-    const command = interaction.options.getString('command');
-    
-    // Safety checks for dangerous commands
-    const dangerousCommands = ['stop', 'restart', 'shutdown', 'ban', 'op'];
-    const commandLower = command.toLowerCase();
-    
-    if (dangerousCommands.some(dangerous => commandLower.includes(dangerous))) {
-        return interaction.editReply({ 
-            content: '❌ Dangerous commands are not allowed through Discord for security reasons.' 
-        });
+    const command = interaction.options.getString('command', true).trim().replace(/^\/+/, '');
+    const blocked = blockedCommand(command);
+    if (blocked) {
+        return interaction.editReply(`❌ \`${blocked}\` can't be run from Discord. Use the server console.`);
     }
 
     try {
-        // This is a placeholder - you'd need to implement actual RCON connection
-        // const Rcon = require('rcon');
-        // const rcon = new Rcon('129.159.148.234', 25575, 'your_rcon_password');
-        // await rcon.connect();
-        // const response = await rcon.send(command);
-        // rcon.disconnect();
-
-        await interaction.editReply({ 
-            content: `🔧 RCON feature not yet implemented. Would execute: \`${command}\`` 
-        });
-
+        const [answer] = await runRcon([command]);
+        console.log(`[RCON] ${interaction.user.tag} ran: ${command}`);
+        const output = answer.replace(/```/g, "'''").slice(0, 1800);
+        await interaction.editReply(output.trim() ? `\`\`\`\n${output}\n\`\`\`` : '✅ Done. The server sent no output.');
     } catch (error) {
         console.error('RCON error:', error);
-        await interaction.editReply({ 
-            content: '❌ Failed to execute RCON command. Make sure RCON is enabled on the server.' 
-        });
+        await interaction.editReply('❌ Could not reach RCON. Check that it is enabled on the server and that RCON_PASSWORD is correct.');
     }
 }

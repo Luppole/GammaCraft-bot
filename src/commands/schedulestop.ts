@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } from 'discord.js';
 import { ScheduledMessageDAO } from '../dao';
+import { cancelSchedule } from '../scheduler';
 
 export const data = new SlashCommandBuilder()
     .setName('schedulestop')
@@ -27,8 +28,6 @@ export async function execute(interaction: any) {
 
     try {
         const name = interaction.options.getString('name');
-        const client = interaction.client;
-        
         // Check if scheduled message exists in database
         const existingMessages = await ScheduledMessageDAO.getGuildScheduledMessages(guild.id);
         const messageToStop = existingMessages.find((msg: any) => msg.name === name);
@@ -40,13 +39,7 @@ export async function execute(interaction: any) {
         // Stop the scheduled message
         await ScheduledMessageDAO.deleteScheduledMessage(guild.id, name);
         
-        // Clear the interval if it exists
-        client.scheduledIntervals = client.scheduledIntervals || {};
-        const intervalKey = `${guild.id}-${name}`;
-        if (client.scheduledIntervals[intervalKey]) {
-            clearInterval(client.scheduledIntervals[intervalKey]);
-            delete client.scheduledIntervals[intervalKey];
-        }
+        cancelSchedule(guild.id, name);
 
         const embed = new EmbedBuilder()
             .setColor(0xFF0000)

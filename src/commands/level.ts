@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import { UserLevelDAO } from '../dao';
+import { levelProgress, progressBar } from '../levels';
 
 export const data = new SlashCommandBuilder()
     .setName('level')
@@ -35,23 +36,18 @@ export async function execute(interaction: any) {
             };
         }
 
-        // Calculate XP needed for next level (exponential: (level+1)^2 * 100)
-        const currentLevelStartXP = userData.level * userData.level * 100;
-        const nextLevelXP = (userData.level + 1) * (userData.level + 1) * 100;
-        const progressXP = userData.xp - currentLevelStartXP;
-        const levelTotalXP = nextLevelXP - currentLevelStartXP;
-        const neededXP = nextLevelXP - userData.xp;
+        const progress = levelProgress(userData.xp);
 
         const embed = new EmbedBuilder()
             .setColor(0x00AE86)
             .setTitle(`📊 סטטיסטיקות רמה עבור ${targetUser.displayName}`)
             .setThumbnail(targetUser.displayAvatarURL())
             .addFields(
-                { name: '🏆 רמה', value: userData.level.toString(), inline: true },
+                { name: '🏆 רמה', value: progress.level.toString(), inline: true },
                 { name: '⭐ נסיון כולל', value: userData.xp.toString(), inline: true },
                 { name: '💬 הודעות', value: userData.messages.toString(), inline: true },
-                { name: '📈 התקדמות', value: `${progressXP}/${levelTotalXP} נסיון`, inline: true },
-                { name: '🎯 רמה הבאה', value: `נדרש ${neededXP} נסיון`, inline: true }
+                { name: '📈 התקדמות', value: `${progress.earned}/${progress.needed} נסיון\n${progressBar(progress.percent, 10)}`, inline: true },
+                { name: '🎯 רמה הבאה', value: `נדרש ${progress.remaining} נסיון`, inline: true }
             )
             .setFooter({ text: `צבור נסיון על ידי פעילות בשרת!` })
             .setTimestamp();

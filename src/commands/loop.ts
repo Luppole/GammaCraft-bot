@@ -22,7 +22,7 @@ export async function execute(interaction: any) {
     if (!member.voice.channel) {
         return interaction.reply({
             content: '❌ אתה צריך להיות בערוץ קולי כדי לשנות מצב חזרה!',
-            ephemeral: true
+            flags: 64
         });
     }
 
@@ -32,7 +32,7 @@ export async function execute(interaction: any) {
     if (!status.currentSong && status.queueLength === 0) {
         return interaction.reply({
             content: '❌ אין מוזיקה שמתנגנת כרגע!',
-            ephemeral: true
+            flags: 64
         });
     }
 

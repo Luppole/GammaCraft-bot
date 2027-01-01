@@ -1,3 +1,5 @@
+import { roles } from '../config';
+
 export function parseText(text: string, interaction: any): string {
     // Replace #channel with actual channel mentions
     text = text.replace(/#(\w+)/g, (match, channelName) => {
@@ -9,7 +11,7 @@ export function parseText(text: string, interaction: any): string {
     text = text.replace(/<@DISCORD_USER_ID>/g, `<@${interaction.user.id}>`);
     
     // Replace <@ADMIN_ROLE> with the admin role mention
-    text = text.replace(/<@ADMIN_ROLE>/g, '<@&1392586826413379695>');
+    text = text.replace(/<@ADMIN_ROLE>/g, `<@&${roles.admin}>`);
 
     // Replace <@roleId> with actual role mentions (if possible)
     text = text.replace(/<@(\d+)>/g, (match, userId) => {

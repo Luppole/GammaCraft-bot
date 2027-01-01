@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ChannelType } from 'discord.js';
 import { ScheduledMessageDAO } from '../dao';
+import { startSchedule } from '../scheduler';
 
 export const data = new SlashCommandBuilder()
     .setName('schedule')
@@ -45,8 +46,6 @@ export async function execute(interaction: any) {
     const interval = interaction.options.getInteger('interval');
     const name = interaction.options.getString('name');
 
-    const client = interaction.client;
-    
     // Check if name already exists in database
     const existingMessages = await ScheduledMessageDAO.getGuildScheduledMessages(guild.id);
     if (existingMessages.some((msg: any) => msg.name === name)) {
@@ -71,23 +70,7 @@ export async function execute(interaction: any) {
         // Save to database
         await ScheduledMessageDAO.saveScheduledMessage(scheduledMsg);
 
-        // Start the interval
-        const intervalMs = interval * 60 * 60 * 1000;
-        const intervalId = setInterval(async () => {
-            const targetChannel = guild.channels.cache.get(channel.id);
-            if (targetChannel && targetChannel.isTextBased()) {
-                try {
-                    await targetChannel.send(message);
-                    await ScheduledMessageDAO.updateLastSent(guild.id, name, Date.now());
-                } catch (error) {
-                    console.error('Failed to send scheduled message:', error);
-                }
-            }
-        }, intervalMs);
-
-        // Store interval ID for cleanup
-        client.scheduledIntervals = client.scheduledIntervals || {};
-        client.scheduledIntervals[`${guild.id}-${name}`] = intervalId;
+        startSchedule(interaction.client, scheduledMsg);
 
         const embed = new EmbedBuilder()
             .setColor(0x00FF00)
